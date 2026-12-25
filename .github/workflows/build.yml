@@ -18,27 +18,43 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc_version:
-          - "1.21.1"
-          - "1.21.4"
-          - "1.21.5"
-          - "1.21.8"
-          - "1.21.11"
+        include:
+          - mc_version: "1.21.1"
+            java_version: "21"
+            gradle_version: "9.2.0"
+          - mc_version: "1.21.4"
+            java_version: "21"
+            gradle_version: "9.2.0"
+          - mc_version: "1.21.5"
+            java_version: "21"
+            gradle_version: "9.2.0"
+          - mc_version: "1.21.8"
+            java_version: "21"
+            gradle_version: "9.2.0"
+          - mc_version: "1.21.11"
+            java_version: "21"
+            gradle_version: "9.2.0"
+          - mc_version: "26.1.2"
+            java_version: "25"
+            gradle_version: "9.4.0"
+          - mc_version: "26.2"
+            java_version: "25"
+            gradle_version: "9.4.0"
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21
+      - name: Set up JDK ${{ matrix.java_version }}
         uses: actions/setup-java@v4
         with:
-          java-version: '21'
+          java-version: ${{ matrix.java_version }}
           distribution: 'temurin'
 
-      - name: Set up Gradle
+      - name: Set up Gradle ${{ matrix.gradle_version }}
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.14'
+          gradle-version: ${{ matrix.gradle_version }}
 
       - name: Build MusicHUD for Minecraft ${{ matrix.mc_version }}
         run: gradle build -PmcVersion=${{ matrix.mc_version }} --no-daemon --stacktrace
