@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "id": "musichud",
+  "version": "${version}",
+  "name": "MusicHUD",
+  "description": "Показывает текущую музыку в виде HUD-виджета с настройкой биндов и позиции в Mod Menu. / Displays currently playing music as a customizable HUD widget with Mod Menu keybinds and positioning. by leverfall_",
+  "authors": [
+    "leverfall_"
+  ],
+  "contact": {
+    "homepage": "https://github.com/leverfall/musichud"
+  },
+  "license": "MIT",
+  "icon": "assets/musichud/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.leverfall.musichud.MusicHudClient"
+    ],
+    "modmenu": [
+      "com.leverfall.musichud.ModMenuIntegration"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "fabric-api": "*",
+    "minecraft": "${minecraft_dependency}",
+    "java": ">=${java_version}"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

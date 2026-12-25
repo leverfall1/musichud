@@ -1,0 +1,84 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version '1.15-SNAPSHOT'
+    id 'maven-publish'
+}
+
+def targetMc = project.findProperty('mcVersion') ?: '26.2'
+def vFile = file("gradle/versions/${targetMc}.properties")
+if (!vFile.exists()) {
+    throw new GradleException("Unsupported mcVersion '${targetMc}'. Check gradle/versions/*.properties")
+}
+def vProps = new Properties()
+vFile.withInputStream { vProps.load(it) }
+
+def sourceProfile = vProps.getProperty('source_profile')
+
+version = "${project.mod_version}+${vProps.getProperty('minecraft_version')}"
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'Terraformers'
+        url = 'https://maven.terraformersmc.com/'
+    }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+    }
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src/main/java', "src/${sourceProfile}/java"]
+        }
+        resources {
+            srcDirs = ['src/main/resources']
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${vProps.getProperty('minecraft_version')}"
+    implementation "net.fabricmc:fabric-loader:${vProps.getProperty('loader_version')}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${vProps.getProperty('fabric_api_version')}"
+    implementation "com.terraformersmc:modmenu:${vProps.getProperty('modmenu_version')}"
+}
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'minecraft_dependency', vProps.getProperty('minecraft_dependency')
+    inputs.property 'loader_version', vProps.getProperty('loader_version')
+    inputs.property 'java_version', vProps.getProperty('java_version', '25')
+
+    filesMatching('fabric.mod.json') {
+        expand(
+            'version': project.version,
+            'minecraft_dependency': vProps.getProperty('minecraft_dependency'),
+            'loader_version': vProps.getProperty('loader_version'),
+            'java_version': vProps.getProperty('java_version', '25')
+        )
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = Integer.parseInt(vProps.getProperty('java_version', '25'))
+    it.options.encoding = 'UTF-8'
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+    from('LICENSE') {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+}

@@ -1,0 +1,14 @@
+pluginManagement {
+    repositories {
+        maven {
+            name = 'Fabric'
+            url = 'https://maven.fabricmc.net/'
+        }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+def targetMc = providers.gradleProperty('mcVersion').getOrElse('1.21.11')
+rootProject.name = 'musichud'
+rootProject.buildFileName = targetMc.startsWith('26.') ? 'build-26x.gradle' : 'build.gradle'
